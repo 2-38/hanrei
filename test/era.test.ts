@@ -180,3 +180,16 @@ describe("parseCaseKey", () => {
     expect(() => parseCaseKey("abc")).toThrow(/Invalid case key/);
   });
 });
+
+describe("case keys copied from Japanese documents", () => {
+  it("normalizes full-width digits and separators while preserving Markdown requests", () => {
+    expect(parseCaseKey("　２－８９５９７．md　")).toEqual(parseCaseKey("2-89597.md"));
+    expect(parseCaseKey("detail８-９７６０８.MD")).toEqual(parseCaseKey("detail8-97608.md"));
+    expect(parseCaseKey("９76０８", 8)).toEqual(parseCaseKey("97608", 8));
+  });
+
+  it("still rejects invalid detail types and oversized IDs", () => {
+    expect(() => parseCaseKey("９－８９５９７")).toThrow(/Invalid case key/);
+    expect(() => parseCaseKey("１２３４５６７８９０１２３")).toThrow(/Invalid case key/);
+  });
+});

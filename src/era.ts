@@ -314,9 +314,11 @@ export function parseCaseKey(
   rawKey: string,
   overrideDetailType?: DetailType
 ): ParsedCaseKey {
-  let key = rawKey.trim();
+  let key = rawKey.trim().replace(/[０-９．－]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
+  );
   let wantsMarkdown = false;
-  if (key.endsWith(".md")) {
+  if (/\.md$/i.test(key)) {
     wantsMarkdown = true;
     key = key.slice(0, -3);
   }
