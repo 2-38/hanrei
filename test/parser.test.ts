@@ -192,3 +192,7 @@ describe("parseDetailHtml & Markdown rendering", () => {
     expect(ipMd).not.toContain("/detail8/index.html");
   });
 });
+
+it("keeps malformed numeric references without dropping surrounding case text", () => {
+  expect(decodeHtmlEntities("A&#1114112;&#xD800;&#X20BB7;B")).toBe("A&#1114112;&#xD800;𠮷B");
+});
