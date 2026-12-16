@@ -193,3 +193,10 @@ describe("case keys copied from Japanese documents", () => {
     expect(() => parseCaseKey("１２３４５６７８９０１２３")).toThrow(/Invalid case key/);
   });
 });
+
+it("includes both IP court types and the main view in keyword searches", () => {
+  const url = new URL(buildSearchUrl({ category: "ip", q: "商標" }));
+  expect(url.searchParams.get("query1")).toBe("商標");
+  expect(url.searchParams.get("courtCaseType")).toBe("6 7");
+  expect(url.searchParams.get("view")).toBe("main");
+});
