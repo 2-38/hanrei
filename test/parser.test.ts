@@ -196,3 +196,28 @@ describe("parseDetailHtml & Markdown rendering", () => {
 it("keeps malformed numeric references without dropping surrounding case text", () => {
   expect(decodeHtmlEntities("A&#1114112;&#xD800;&#X20BB7;B")).toBe("A&#1114112;&#xD800;𠮷B");
 });
+
+it("parses gannen (元年) era dates and single-line case numbers in search rows", () => {
+  const html = `
+    <div class="paging-parts2">1件中 1～1件を表示</div>
+    <table class="search-result-table">
+      <tbody>
+        <tr>
+          <th><a href="/hanrei/88888/detail2/index.html">最高裁判例</a></th>
+          <td>
+            <p>令和元(受)123 損害賠償請求事件</p>
+            <p>令和元年5月15日<br/>最高裁判所第一小法廷<br/>判決</p>
+          </td>
+          <td class="file-col"><a href="/assets/hanrei/hanrei-pdf-88888.pdf">全文</a></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+  const result = parseSearchHtml(html, "https://www.courts.go.jp/hanrei/search2/index.html");
+  expect(result.cases).toHaveLength(1);
+  expect(result.cases[0].caseNumber).toBe("令和元(受)123");
+  expect(result.cases[0].caseName).toBe("損害賠償請求事件");
+  expect(result.cases[0].date).toBe("令和元年5月15日");
+  expect(result.cases[0].court).toBe("最高裁判所第一小法廷");
+  expect(result.cases[0].decisionType).toBe("判決");
+});
