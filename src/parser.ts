@@ -116,7 +116,7 @@ function parseFirstParagraph(lines: string[]): { caseNumber: string; caseName: s
     };
   }
   const single = lines[0];
-  const m = single.match(/^((?:令和|平成|昭和|大正|明治)\s*\d+\s*\([^)]+\)\s*\d+)\s+(.+)$/);
+  const m = single.match(/^((?:令和|平成|昭和|大正|明治)\s*(?:\d+|元)\s*\([^)]+\)\s*\d+)\s+(.+)$/);
   if (m) {
     return { caseNumber: m[1].trim(), caseName: m[2].trim() };
   }
@@ -132,7 +132,7 @@ function parseSecondParagraph(lines: string[]): {
   let court = "";
   let decisionType = "";
 
-  const dateRegex = /^(?:令和|平成|昭和|大正|明治)\d+年\d+月\d+日$/;
+  const dateRegex = /^(?:令和|平成|昭和|大正|明治)(?:\d+|元)年\d+月\d+日$/;
   const decisionRegex = /^(?:判決|決定|命令)$/;
   const divisionRegex = /^(?:第?\d+(?:民事|刑事|特別)?部|\d+部|大法廷|第[一二三]小法廷)$/;
 
@@ -140,7 +140,7 @@ function parseSecondParagraph(lines: string[]): {
   if (lines[idx] && dateRegex.test(lines[idx])) {
     date = lines[idx];
     idx++;
-  } else if (lines[idx] && /(?:令和|平成|昭和|大正|明治)\d+年/.test(lines[idx])) {
+  } else if (lines[idx] && /(?:令和|平成|昭和|大正|明治)(?:\d+|元)年/.test(lines[idx])) {
     date = lines[idx];
     idx++;
   }
