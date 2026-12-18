@@ -342,6 +342,9 @@ export async function handleMcpPost(
     return c.json(jsonRpcError(null, -32700, "Parse error: invalid JSON body"), 400);
   }
 
+  if (body?.id != null && typeof body.id !== "string" && typeof body.id !== "number") {
+    return c.json(jsonRpcError(null, -32600, "Invalid Request: invalid id"), 400);
+  }
   if (!body || typeof body !== "object" || body.jsonrpc !== "2.0" || typeof body.method !== "string") {
     return c.json(jsonRpcError(body?.id ?? null, -32600, "Invalid Request"), 400);
   }
