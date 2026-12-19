@@ -109,18 +109,12 @@ function parseFirstParagraph(lines: string[]): { caseNumber: string; caseName: s
   if (lines.length === 0) {
     return { caseNumber: "", caseName: "" };
   }
-  if (lines.length >= 2) {
-    return {
-      caseNumber: lines[0],
-      caseName: lines.slice(1).join(" ")
-    };
-  }
   const single = lines[0];
-  const m = single.match(/^((?:令和|平成|昭和|大正|明治)\s*(?:\d+|元)\s*\([^)]+\)\s*\d+)\s+(.+)$/);
+  const m = single.match(/^((?:令和|平成|昭和|大正|明治)\s*(?:[0-9０-９]+|元)\s*(?:\([^)]+\)|（[^）]+）)\s*[0-9０-９]+)\s+(.+)$/);
   if (m) {
-    return { caseNumber: m[1].trim(), caseName: m[2].trim() };
+    return { caseNumber: m[1].trim(), caseName: [m[2].trim(), ...lines.slice(1)].join(" ") };
   }
-  return { caseNumber: single, caseName: "" };
+  return { caseNumber: single, caseName: lines.slice(1).join(" ") };
 }
 
 function parseSecondParagraph(lines: string[]): {
