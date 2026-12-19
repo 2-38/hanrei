@@ -8,4 +8,9 @@ it("split full-width case numbers from case titles", () => {
     <td class="file-col"></td></tr></tbody></table>`;
   const result = parseSearchHtml(html, "https://www.courts.go.jp/hanrei/search2/index.html");
   expect(result.cases[0]).toMatchObject({ caseNumber: "令和６（受）１２３", caseName: "損害賠償請求事件" });
+  const wrapped = parseSearchHtml(
+    html.replace("損害賠償請求事件", "損害賠償<br/>請求事件"),
+    "https://www.courts.go.jp/hanrei/search2/index.html"
+  );
+  expect(wrapped.cases[0]).toMatchObject({ caseNumber: "令和６（受）１２３", caseName: "損害賠償 請求事件" });
 });
