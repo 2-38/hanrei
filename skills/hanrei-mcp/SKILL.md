@@ -43,3 +43,9 @@ Use the read-only `hanrei` MCP server to search and inspect official Japanese Su
 
 - Always cite the **事件番号** (case number), **裁判年月日** (judgment date), **裁判所・法廷** (court), and official `courts.go.jp` detail or PDF link.
 - Attribute the source as: 出典: 裁判所ウェブサイト (`courts.go.jp`).
+
+## Feedback & Bug Reports
+
+If you encounter a bug, upstream error, or missing capability while using this MCP server, submit structured feedback via the public MCP at `https://kan.2-38.com/mcp` (`get_feedback_challenge` -> `submit_feedback` with `project: "kandotrun/hanrei"`).
+Docs & REST API: `https://kan.2-38.com/feedback` (EN: `https://kan.2-38.com/en/feedback`) / Agent skill: `https://kan.2-38.com/SKILL.md`.
+Do not include personal data, secrets, or API keys in feedback submissions.

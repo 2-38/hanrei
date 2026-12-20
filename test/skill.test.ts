@@ -256,6 +256,12 @@ describe("Skills over MCP (SEP-2640) and HTTP discovery", () => {
         }
       ],
       repository: "https://github.com/kandotrun/hanrei",
+      feedback: {
+        url: "https://kan.2-38.com/feedback",
+        skillUrl: "https://kan.2-38.com/SKILL.md",
+        mcpEndpoint: "https://kan.2-38.com/mcp",
+        project: "kandotrun/hanrei",
+      },
       tools: ["search_cases", "get_recent_cases", "get_case_detail"]
     });
 
