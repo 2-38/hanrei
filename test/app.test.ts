@@ -181,6 +181,38 @@ describe("REST API endpoints", () => {
     const notFoundRes = await app.request("/v1/cases/2-99999999");
     expect(notFoundRes.status).toBe(404);
   });
+
+  it("continues probing detail types for bare numeric IDs when earlier detail pages return HTTP 200 soft-404 HTML", async () => {
+    const visitedUrls: string[] = [];
+    const soft404Html = "<!doctype html><html><body><p>指定されたページは見つかりませんでした。</p></body></html>";
+    const fetchFn: typeof fetch = async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      visitedUrls.push(url);
+      if (url.includes("/hanrei/97608/detail8/index.html")) {
+        return new Response(DETAIL8_HTML, { status: 200 });
+      }
+      if (url.includes("/hanrei/97608/detail")) {
+        return new Response(soft404Html, { status: 200 });
+      }
+      return new Response(soft404Html, { status: 200 });
+    };
+
+    const app = createApp({ fetchFn, disableEdgeCache: true });
+
+    const res = await app.request("/v1/cases/97608");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { caseKey: string; detailType: number; fields: Record<string, string> };
+    expect(body.caseKey).toBe("8-97608");
+    expect(body.detailType).toBe(8);
+    expect(body.fields["権利種別"]).toBe("特許権");
+    expect(visitedUrls).toHaveLength(7);
+
+    // Exhausting all detail types on soft-404 pages returns 404 case_not_found
+    const missingRes = await app.request("/v1/cases/12345678");
+    expect(missingRes.status).toBe(404);
+    const missingBody = (await missingRes.json()) as { code: string };
+    expect(missingBody.code).toBe("case_not_found");
+  });
 });
 
 describe("Streamable HTTP MCP endpoint (/mcp)", () => {

@@ -206,12 +206,23 @@ export async function getCaseDetail(
     if (status === 404) {
       continue;
     }
-    const detail = parseDetailHtml(html, parsed.id, candidateType, url);
-    return {
-      data: detail,
-      meta: { cacheStatus },
-      wantsMarkdown: parsed.wantsMarkdown
-    };
+    try {
+      const detail = parseDetailHtml(html, parsed.id, candidateType, url);
+      return {
+        data: detail,
+        meta: { cacheStatus },
+        wantsMarkdown: parsed.wantsMarkdown
+      };
+    } catch (err) {
+      if (
+        candidates.length > 1 &&
+        err instanceof HanreiError &&
+        err.code === "case_not_found"
+      ) {
+        continue;
+      }
+      throw err;
+    }
   }
 
   throw new HanreiError(404, {
