@@ -47,6 +47,12 @@ export const WELL_KNOWN_MCP_JSON = {
     }
   ],
   repository: "https://github.com/kandotrun/hanrei",
+  feedback: {
+    url: "https://kan.2-38.com/feedback",
+    skillUrl: "https://kan.2-38.com/SKILL.md",
+    mcpEndpoint: "https://kan.2-38.com/mcp",
+    project: "kandotrun/hanrei",
+  },
   tools: MCP_TOOLS.map((tool) => tool.name)
 };
 

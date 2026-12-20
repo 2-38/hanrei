@@ -301,7 +301,8 @@ curl "https://hanrei.2-38.com/v1/cases/2-89597.md"</code></pre>
 
     <footer>
       <p>出典: 裁判所ウェブサイト (<a href="https://www.courts.go.jp/hanrei/" target="_blank" rel="noopener noreferrer">https://www.courts.go.jp/hanrei/</a>)。裁判所の判決・決定等は著作権法第13条により権利の目的とならない著作物です。本サービスは Cloudflare エッジキャッシュ（検索 1時間 / 詳細 24時間）を用いて裁判所ウェブサイトへの負荷を抑えながら中継しています。</p>
-    </footer>
+        <p>Feedback / 要望・不具合報告: <a href="https://kan.2-38.com/feedback" target="_blank" rel="noopener noreferrer">kan.2-38.com/feedback</a>（AI エージェントは <a href="https://kan.2-38.com/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md</a> / <code>https://kan.2-38.com/mcp</code>）</p>
+  </footer>
   </main>
   <script>
     function copyCode(btn) {
