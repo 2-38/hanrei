@@ -126,15 +126,17 @@ function parseSecondParagraph(lines: string[]): {
   let court = "";
   let decisionType = "";
 
-  const dateRegex = /^(?:令和|平成|昭和|大正|明治)(?:\d+|元)年\d+月\d+日$/;
+  const dateRegex = /^(?:令和|平成|昭和|大正|明治)(?:[0-9０-９]+|元)年[0-9０-９]+月[0-9０-９]+日$/;
+  const eraYearRegex = /(?:令和|平成|昭和|大正|明治)(?:[0-9０-９]+|元)年/;
   const decisionRegex = /^(?:判決|決定|命令)$/;
-  const divisionRegex = /^(?:第?\d+(?:民事|刑事|特別)?部|\d+部|大法廷|第[一二三]小法廷)$/;
+  const divisionRegex =
+    /^(?:第?[0-9０-９]+(?:民事|刑事|特別|行政|家事)?部|(?:民事|刑事|特別|行政|家事)第?[0-9０-９]+部|大法廷|第[一二三1-3１-３]小法廷)$/;
 
   let idx = 0;
   if (lines[idx] && dateRegex.test(lines[idx])) {
     date = lines[idx];
     idx++;
-  } else if (lines[idx] && /(?:令和|平成|昭和|大正|明治)(?:\d+|元)年/.test(lines[idx])) {
+  } else if (lines[idx] && eraYearRegex.test(lines[idx])) {
     date = lines[idx];
     idx++;
   }

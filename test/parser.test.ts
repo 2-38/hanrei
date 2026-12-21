@@ -221,3 +221,55 @@ it("parses gannen (元年) era dates and single-line case numbers in search rows
   expect(result.cases[0].court).toBe("最高裁判所第一小法廷");
   expect(result.cases[0].decisionType).toBe("判決");
 });
+
+it("parses full-width era dates and full-width or prefix-style court divisions in search rows", () => {
+  const html = `
+    <div class="paging-parts2">3件中 1～3件を表示</div>
+    <table class="search-result-table">
+      <tbody>
+        <tr>
+          <th><a href="/hanrei/90001/detail2/index.html">最高裁判例</a></th>
+          <td>
+            <p>令和６（受）１０１ 損害賠償請求事件</p>
+            <p>令和６年５月１５日<br/>最高裁判所第一小法廷<br/>判決</p>
+          </td>
+          <td class="file-col"></td>
+        </tr>
+        <tr>
+          <th><a href="/hanrei/90002/detail8/index.html">知的財産裁判例</a></th>
+          <td>
+            <p>令和6(行ケ)10015 審決取消請求事件</p>
+            <p>令和元年１２月３日<br/>知的財産高等裁判所<br/>４部<br/>判決</p>
+          </td>
+          <td class="file-col"></td>
+        </tr>
+        <tr>
+          <th><a href="/hanrei/90003/detail4/index.html">下級裁判例</a></th>
+          <td>
+            <p>令和5(ワ)2000 差止請求事件</p>
+            <p>令和6年3月1日<br/>東京地方裁判所<br/>民事第２９部<br/>決定</p>
+          </td>
+          <td class="file-col"></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  const result = parseSearchHtml(html, "https://www.courts.go.jp/hanrei/search1/index.html");
+  expect(result.cases).toHaveLength(3);
+  expect(result.cases[0]).toMatchObject({
+    date: "令和６年５月１５日",
+    court: "最高裁判所第一小法廷",
+    decisionType: "判決"
+  });
+  expect(result.cases[1]).toMatchObject({
+    date: "令和元年１２月３日",
+    court: "知的財産高等裁判所 ４部",
+    decisionType: "判決"
+  });
+  expect(result.cases[2]).toMatchObject({
+    date: "令和6年3月1日",
+    court: "東京地方裁判所 民事第２９部",
+    decisionType: "決定"
+  });
+});
