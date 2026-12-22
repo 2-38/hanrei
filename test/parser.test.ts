@@ -273,3 +273,19 @@ it("parses full-width era dates and full-width or prefix-style court divisions i
     decisionType: "決定"
   });
 });
+
+it("sets nextOffset to null when a search result table contains zero parsable rows despite a positive totalCount", () => {
+  const html = `
+    <div class="paging-parts2">54件中 1～30件を表示</div>
+    <table class="search-result-table">
+      <tbody>
+        <tr><th>ヘッダーのみ</th><td>詳細リンクなし</td></tr>
+      </tbody>
+    </table>
+  `;
+  const result = parseSearchHtml(html, "https://www.courts.go.jp/hanrei/search2/index.html", 8, 8);
+  expect(result.totalCount).toBe(54);
+  expect(result.count).toBe(0);
+  expect(result.cases).toEqual([]);
+  expect(result.nextOffset).toBeNull();
+});

@@ -290,7 +290,10 @@ export function parseSearchHtml(
 
   const clampedLimit = Math.max(1, Math.min(30, limit));
   const sliced = cases.slice(0, clampedLimit);
-  const nextOffset = offset + sliced.length < totalCount ? offset + sliced.length : null;
+  const nextOffset =
+    sliced.length > 0 && offset + sliced.length < totalCount
+      ? offset + sliced.length
+      : null;
 
   return {
     totalCount,
