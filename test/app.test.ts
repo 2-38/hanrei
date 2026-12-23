@@ -262,7 +262,13 @@ describe("Streamable HTTP MCP endpoint (/mcp)", () => {
       body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/list" })
     });
     const listJson = (await listRes.json()) as {
-      result: { tools: Array<{ name: string; annotations: { readOnlyHint: boolean } }> };
+      result: {
+        tools: Array<{
+          name: string;
+          annotations: { readOnlyHint: boolean };
+          inputSchema: { properties?: Record<string, unknown> };
+        }>;
+      };
     };
     expect(listJson.result.tools.map((t) => t.name)).toEqual([
       "search_cases",
@@ -272,6 +278,8 @@ describe("Streamable HTTP MCP endpoint (/mcp)", () => {
     for (const tool of listJson.result.tools) {
       expect(tool.annotations.readOnlyHint).toBe(true);
     }
+    const recentTool = listJson.result.tools.find((t) => t.name === "get_recent_cases");
+    expect(recentTool?.inputSchema.properties).toHaveProperty("offset");
     expect(JSON.stringify(listJson.result.tools).length).toBeLessThanOrEqual(1700);
   });
 
@@ -459,5 +467,81 @@ describe("Streamable HTTP MCP endpoint (/mcp)", () => {
     const restDefaultBody = (await restDefaultLimitRes.json()) as { count: number; totalCount: number };
     expect(restDefaultBody.totalCount).toBe(15);
     expect(restDefaultBody.count).toBe(15);
+  });
+
+  it("forwards offset pagination in MCP get_recent_cases and rejects invalid offsets", async () => {
+    const visitedUrls: string[] = [];
+    const fetchFn: typeof fetch = async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      visitedUrls.push(url);
+      const parsed = new URL(url);
+      const offset = Number(parsed.searchParams.get("offset") ?? "0");
+      const total = 15;
+      const remaining = Math.max(0, total - offset);
+      const rows = Array.from({ length: remaining }, (_, idx) => {
+        const n = offset + idx + 1;
+        const id = 90000 + n;
+        return `<tr>
+          <th><a href="./../${id}/detail2/index.html">最高裁判例</a></th>
+          <td>
+            <p>令和6(受)${n}\nテスト事件${n}</p>
+            <p>令和6年4月1日\n最高裁判所第一小法廷\n判決</p>
+          </td>
+          <td class="file-col"></td>
+        </tr>`;
+      }).join("\n");
+      const html = `<!DOCTYPE html><html><body>
+        <div class="paging-parts2"><p>${total}件中 ${offset + 1}～${total}件を表示</p></div>
+        <table class="search-result-table"><tbody>${rows}</tbody></table>
+      </body></html>`;
+      return new Response(html, { status: 200 });
+    };
+
+    const app = createApp({ fetchFn, disableEdgeCache: true });
+
+    const page2Res = await app.request("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 30,
+        method: "tools/call",
+        params: {
+          name: "get_recent_cases",
+          arguments: { category: "supreme", offset: 8, limit: 8 }
+        }
+      })
+    });
+    expect(page2Res.status).toBe(200);
+    const page2Json = (await page2Res.json()) as {
+      result: { content: Array<{ text: string }>; isError?: boolean };
+    };
+    expect(page2Json.result.isError).toBeUndefined();
+    expect(visitedUrls).toHaveLength(1);
+    expect(new URL(visitedUrls[0]).searchParams.get("offset")).toBe("8");
+    const page2Text = page2Json.result.content[0].text;
+    expect(page2Text).toContain("15件中 9〜15件");
+    expect(page2Text).toContain("`2-90009`");
+    expect(page2Text).not.toContain("`2-90001`");
+    expect(page2Text).not.toContain("次のページ:");
+
+    const badOffsetRes = await app.request("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 31,
+        method: "tools/call",
+        params: {
+          name: "get_recent_cases",
+          arguments: { category: "supreme", offset: -1 }
+        }
+      })
+    });
+    const badOffsetJson = (await badOffsetRes.json()) as {
+      result: { content: Array<{ text: string }>; isError?: boolean };
+    };
+    expect(badOffsetJson.result.isError).toBe(true);
+    expect(badOffsetJson.result.content[0].text).toContain("invalid_request");
   });
 });

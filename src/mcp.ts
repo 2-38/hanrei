@@ -124,6 +124,9 @@ export const MCP_TOOLS: McpToolDefinition[] = [
           enum: ["supreme", "lower", "ip"],
           default: "supreme"
         },
+        offset: {
+          type: "integer"
+        },
         limit: {
           type: "integer",
           default: 8
@@ -258,11 +261,12 @@ async function callMcpTool(
           retryable: false
         });
       }
+      const offset = readOptionalInt(args.offset, "offset") ?? 0;
       const limit = readOptionalInt(args.limit, "limit") ?? 8;
       const { data } = await getRecentCases(
         rawCat as RecentCategory,
         limit,
-        0,
+        offset,
         clientOptions
       );
 
